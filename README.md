@@ -1,69 +1,61 @@
-# OCT-AMD-Detection-CNN
+# Joint Classification and Weakly Supervised Segmentation of Retinal OCT Images
 
 ## 📌 Project Overview
-This project leverages **Deep Learning (CNNs)** to detect and classify **Age-related Macular Degeneration (AMD)** from Optical Coherence Tomography (OCT) retinal images. By automated analysis of OCT scans, the model discriminates between healthy retinas and different stages/types of AMD pathology.
+This project presents a unified framework for the **Joint Classification and Weakly Supervised Segmentation** of Retinal OCT Images. The goal is to enhance model interpretability and clinical trust by not only classifying Age-Related Macular Degeneration (AMD) but also localizing disease regions without pixel-level annotations.
 
-## 🩺 Medical Context
-**Age-related Macular Degeneration (AMD)** is a leading cause of vision loss. Early and accurate detection is crucial for treatment. This model focuses on three specific conditions:
-1.  **Normal**: Healthy retina with no signs of AMD.
-2.  **Drusen**: Small yellow deposits under the retina; an early sign of AMD.
-3.  **CNV (Choroidal Neovascularization)**: Abnormal blood vessel growth under the retina; a sign of "Wet" AMD (advanced stage).
+## ❓ Problem Statement
+**Age-Related Macular Degeneration (AMD)** is a major cause of vision impairment worldwide. While deep learning models can achieve high accuracy in classifying AMD from OCT images, they often lack interpretability because they do not localize the disease regions. Additionally, pixel-level segmentation annotations are scarce and expensive to obtain. Therefore, there is a need for a unified framework that performs accurate AMD classification and weakly supervised segmentation.
 
-## 📂 Dataset
-The project utilizes the **PAIMA-NEH Dataset** (NEH_UT_2021RetinalOCTDataset).
--   **Source**: [Kaggle](https://www.kaggle.com/)
--   **Structure**: The dataset should be organized into subdirectories for each class:
-    -   `/CNV`
-    -   `/DRUSEN`
-    -   `/NORMAL`
+## 📂 Dataset: Paima 2021
+The project utilizes the **Paima 2021 Dataset**, providing a large and diverse collection of retinal scans.
+-   **Total Images**: ~16,000 OCT B-scan images (441 examples).
+-   **Classes**:
+    1.  **CNV** (Choroidal Neovascularization)
+    2.  **DRUSEN**
+    3.  **NORMAL**
+-   **Resolution**: Resized to **224 × 224**.
+-   **Data Split**:
+    -   **Training**: 70% (~11,508 images)
+    -   **Validation**: 15% (~2,466 images)
+    -   **Testing**: 15% (~2,467 images)
 
-*> **Note**: You must configure the `DATASET_PATH` variable in the notebook to point to your local dataset directory.*
+## 🧠 Model Architecture
+The proposed architecture combines classification and segmentation tasks:
+1.  **Shared Encoder (ResNet34)**: Extracts features from input OCT images.
+2.  **Classification Head**: Fully Connected (FC) layers predict the disease class (CNV, DRUSEN, NORMAL).
+3.  **Grad-CAM Bridge**: A manual implementation that combines features and gradients to generate Attention Maps (Heatmaps). These are thresholded to create **Binary Pseudo-Masks** for weak supervision.
+4.  **Segmentation Decoder (U-Net Upsampling)**: Uses the features and pseudo-masks to output a Lesion Segmentation Mask.
+5.  **Joint Multi-Task Learning**: The model is trained to minimize both classification and segmentation losses simultaneously.
 
-## 🛠️ Tech Stack & Methodology
-### Frameworks & Libraries
--   **PyTorch**: Core deep learning framework.
--   **Torchvision**: For pre-trained models and image transformations.
--   **Albumentations**: Advanced image augmentation library.
--   **OpenCV (cv2) & PIL**: Image loading and processing.
--   **Pandas & NumPy**: Data manipulation and numerical operations.
--   **Matplotlib**: Visualization of images and training results.
+## 📊 Results
+The model achieves high performance on the Test Set:
+-   **Classification Accuracy**: **90.44%**
+-   **AUC Scores**:
+    -   **CNV**: 0.99
+    -   **DRUSEN**: 0.97
+    -   **NORMAL**: 0.99
+-   **Precision/Recall/F1-Score**:
+    -   **CNV**: 0.96 / 0.88 / 0.92
+    -   **DRUSEN**: 0.85 / 0.91 / 0.88
+    -   **NORMAL**: 0.92 / 0.92 / 0.92
 
-### Deep Learning Pipeline
-1.  **Data Preprocessing**:
-    -   Images are loaded and resized to a fixed input size.
-    -   **Augmentation**: Techniques (via Albumentations) are applied to training data to improve generalization (e.g., flips, rotations, brightness adjustments).
-    -   **Normalization**: Pixel values are normalized for model stability.
-    
-2.  **Model Architecture**:
-    -   The project employs a **Convolutional Neural Network (CNN)**. It likely utilizes Transfer Learning (e.g., ResNet, VGG, or EfficientNet from `torchvision`) fine-tuned for this 3-class classification task.
-
-3.  **Training**:
-    -   **Loss Function**: Cross-Entropy Loss (standard for multi-class classification).
-    -   **Optimizer**: (Likely Adam or SGD) to update model weights.
+## 🛠️ Tech Stack
+-   **Deep Learning**: PyTorch, Torchvision (ResNet34)
+-   **Image Processing**: OpenCV, Albumentations
+-   **Visualization**: Matplotlib, Grad-CAM
+-   **Data Handling**: Pandas, NumPy
 
 ## 🚀 Installation & Usage
 1.  **Clone the Repository**:
     ```bash
     git clone <repository_url>
-    cd OCT-AMD-Detection-CNN
+    cd OCT-Joint-Segmentation-Classification
     ```
 
 2.  **Install Dependencies**:
-    It is recommended to use a virtual environment.
     ```bash
     pip install -r requirements.txt
     ```
 
-3.  **Setup Dataset**:
-    -   Download the PAIMA-NEH dataset.
-    -   Open `amd-detection-using-cnn-in-oct.ipynb`.
-    -   Update the `DATASET_PATH` to your local directory.
-
-4.  **Run the Notebook**:
-    -   Execute the cells to train the model or run inference.
-
-## 📊 Results
-The notebook includes visualization of:
--   Sample OCT images from each class.
--   Training and Validation loss/accuracy curves.
--   (Optional) Confusion Matrix and Classification Report.
+3.  **Run Training/Inference**:
+    -   Check the notebooks for training the Joint Multi-Task U-Net.
